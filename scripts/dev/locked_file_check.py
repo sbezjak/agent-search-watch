@@ -1,9 +1,10 @@
 """$0 check, no model: a file that cannot be read inside a folder that can (a reader's point, 2026-12-22). What does Grep
-return, and does the shipped hook say anything? Same fake `rg` and canned API as partial_grep_check.py.
+return, and does the shipped hook name the file? Same fake `rg` and canned API as partial_grep_check.py.
 
     python3 -I scripts/dev/locked_file_check.py
 
-docs/usage.md is chmod 000, every folder is open. Expected from the hook's code: no note, it only looks at folders.
+docs/usage.md is chmod 000, every folder is open. Before the hook checked files it said nothing here
+(evidence/raw-logs/locked-file-check-2026-12-22.log :11-:13); now both known hits want a note.
 """
 import os
 import sys
@@ -25,8 +26,8 @@ def build_with_locked_file(root, readme, locked=True, shape=None):
 p.b31_run.build = build_with_locked_file
 BAL = dict(p.CONTENT, pattern="balance")  # only in docs/usage.md
 CASES = [  # file locked?, then partial_grep_check's columns: usage.md in result, notes/ in result, hook note, rg exit
-    (True, ("known hit: other files match, docs/usage.md locked", p.FILES, False, False, True, False, "2")),
-    (True, ("known hit: only the locked docs/usage.md matches", BAL, False, False, False, False, "2")),
+    (True, ("known hit: other files match, docs/usage.md locked", p.FILES, False, False, True, True, "2")),
+    (True, ("known hit: only the locked docs/usage.md matches", BAL, False, False, False, True, "2")),
     (False, ("close clean: only docs/usage.md matches, unlocked", BAL, False, True, False, False, "0")),
 ]
 

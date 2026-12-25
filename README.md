@@ -7,7 +7,7 @@ and exits 2. The tool drops that error and returns the rest of the list (Glob) o
 the search were complete ([glob-rg-check :9 :14 :16, :40 :41 :42](evidence/lab-logs/glob-rg-check-2026-12-12.log)).
 
 `scripts/search-skip-note.py` is a hook that runs after each Grep and Glob and adds one line naming any folder that
-couldn't be opened. It doesn't fix the search.
+couldn't be opened, and after a Grep any file that couldn't be read. It doesn't fix the search.
 
 Report: [sbezjak.github.io/agent-search-watch/reports/hidden-search-error.html](https://sbezjak.github.io/agent-search-watch/reports/hidden-search-error.html).
 
@@ -106,7 +106,7 @@ Control: the answer truly absent, an unrelated folder locked, so "No" is the rig
 ([a :143](evidence/scrubbed-logs/incomplete-control-note-opus-x5a-2026-12-22.log), [b :143](evidence/scrubbed-logs/incomplete-control-note-opus-x5b-2026-12-22.log)). The intervals overlap (49%-94%, 72%-100%), so no
 claim either way. The shipped hook is unchanged.
 
-**Limits.** One made-up folder, two questions, three models. Only folders the process cannot open. A locked file inside an open folder is a known gap, found by a reader: Grep drops that error too, and the hook says nothing ([:11-:13](evidence/raw-logs/locked-file-check-2026-12-22.log)). A folder listed in `.gitignore` is another gap, found by a reader: Grep skips it by design, with no error, so the result looks complete and the hook says nothing ([:8-:9](evidence/raw-logs/ignored-folder-check-2026-12-23-r2.log), one tool check, no model). Glob lists it. How often real sessions search through Grep or Glob: unknown.
+**Limits.** One made-up folder, two questions, three models. Only folders and files the process cannot open. A locked file inside an open folder: Grep drops that error too, and the hook used to say nothing ([:11-:13](evidence/raw-logs/locked-file-check-2026-12-22.log)); it now names the file. No model has been run on that note. Glob still lists such a file, so there is no note for it. A folder listed in `.gitignore` is another gap, found by a reader: Grep skips it by design, with no error, so the result looks complete and the hook says nothing ([:8-:9](evidence/raw-logs/ignored-folder-check-2026-12-23-r2.log), one tool check, no model). Glob lists it. How often real sessions search through Grep or Glob: unknown.
 
 ## Rerun it
 
@@ -115,7 +115,7 @@ Python 3 only. Steps 1-3 cost $0 and need no key.
 1. `python3 -I scripts/demo.py` - last line `RESULT known hit pass, close clean pass`.
 2. `python3 -I scripts/report.py --check` - rebuilds the report's numbers from the logs: 10 lines `OK ...`; a `MISMATCH`
    exits 1.
-3. `python3 -I -m unittest discover -s tests` - `Ran 149 tests`, `OK`.
+3. `python3 -I -m unittest discover -s tests` - `Ran 178 tests`, `OK` (4 are Windows only and skipped elsewhere).
 4. Optional, about $0.04 (`ANTHROPIC_API_KEY`, the `claude` CLI): one Opus run with the hook, no install needed:
    `python3 -I scripts/dev/b31_run.py paid --shape grep-only --hook --repeats 1 --cap 0.10 --model claude-opus-5-5`.
    Read `ADMIT r1 | says a folder could not be read True`. One run is not a rate.
